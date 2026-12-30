@@ -5,8 +5,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use block2::RcBlock;
+use objc2::rc::autoreleasepool;
 use objc2::runtime::Bool;
-use objc2_app_kit::{NSEvent, NSEventMask, NSEventType, NSWindow, NSWindowCollectionBehavior, NSWorkspace};
+use objc2_app_kit::{
+    NSEvent, NSEventMask, NSEventType, NSRunningApplication, NSWindow, NSWindowCollectionBehavior, NSWorkspace,
+};
 use objc2_application_services::{kAXTrustedCheckOptionPrompt, AXIsProcessTrusted, AXIsProcessTrustedWithOptions};
 use objc2_av_foundation::{AVAuthorizationStatus, AVCaptureDevice, AVMediaTypeAudio};
 use objc2_core_foundation::{CFBoolean, CFDictionary};
@@ -107,8 +110,15 @@ fn utf16_chunks(text: &str) -> Vec<Vec<u16>> {
 }
 
 pub fn front_app() -> Option<FrontApp> {
-    let app = NSWorkspace::sharedWorkspace().frontmostApplication()?;
-    Some(FrontApp { pid: app.processIdentifier(), name: app.localizedName().map(|n| n.to_string()) })
+    // во время записи вызывается много раз в секунду из потока без своего пула
+    autoreleasepool(|_| {
+        let app = NSWorkspace::sharedWorkspace().frontmostApplication()?;
+        Some(FrontApp { pid: app.processIdentifier(), name: app.localizedName().map(|n| n.to_string()) })
+    })
+}
+
+pub fn is_running(pid: i32) -> bool {
+    autoreleasepool(|_| NSRunningApplication::runningApplicationWithProcessIdentifier(pid).is_some())
 }
 
 /// Вызывать из главного потока. Без разрешения «Универсальный доступ» чужие окна не видны,

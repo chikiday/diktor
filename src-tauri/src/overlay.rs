@@ -19,6 +19,7 @@ const PER_POINT: usize = 8;
 /// Время на анимацию исчезновения.
 const FADE: Duration = Duration::from_millis(220);
 const ERROR_SHOWN: Duration = Duration::from_millis(3500);
+const NOTICE_SHOWN: Duration = Duration::from_millis(5000);
 
 /// Растёт при каждом показе, чтобы отложенное скрытие не убрало уже новую плашку.
 static SHOWN: AtomicU64 = AtomicU64::new(0);
@@ -29,6 +30,8 @@ pub enum Phase {
     Recording,
     Finishing,
     Error,
+    /// Запись окончена, текст ждёт возвращения в приложение.
+    Notice,
     Hidden,
 }
 
@@ -76,6 +79,12 @@ pub fn fail(app: &AppHandle, settings: &Settings, message: &str) {
     hide_after(app, ERROR_SHOWN);
 }
 
+/// Как и ошибка, видно всегда: иначе непонятно, куда делся текст.
+pub fn notice(app: &AppHandle, settings: &Settings, message: &str) {
+    present(app, settings, Phase::Notice, message);
+    hide_after(app, NOTICE_SHOWN);
+}
+
 pub fn phase(app: &AppHandle, phase: Phase) {
     let _ = app.emit_to(LABEL, "overlay:phase", phase);
 }
@@ -84,13 +93,18 @@ pub fn text(app: &AppHandle, text: &str) {
     let _ = app.emit_to(LABEL, "overlay:text", text);
 }
 
+/// Приложение, в котором текст появится после возвращения; `None`: человек уже там.
+pub fn away(app: &AppHandle, name: Option<&str>) {
+    let _ = app.emit_to(LABEL, "overlay:away", name);
+}
+
 pub fn hide(app: &AppHandle) {
     hide_after(app, Duration::ZERO);
 }
 
 fn present(app: &AppHandle, settings: &Settings, phase: Phase, message: &str) {
     SHOWN.fetch_add(1, Ordering::AcqRel);
-    let style = if matches!(phase, Phase::Error) { OverlayStyle::Wide } else { settings.overlay_style };
+    let style = if matches!(phase, Phase::Error | Phase::Notice) { OverlayStyle::Wide } else { settings.overlay_style };
     let view = View { phase, style, position: settings.overlay_position, language: &settings.language, ui_language: settings.ui_language, message };
     let _ = app.emit_to(LABEL, "overlay:show", view);
     let position = settings.overlay_position;
@@ -136,7 +150,8 @@ fn place(window: &WebviewWindow, style: OverlayStyle, position: OverlayPosition)
     // размеры вместе с полями под тень
     let (width, height) = match style {
         OverlayStyle::Flat => (380.0, 64.0),
-        OverlayStyle::Compact => (170.0, 74.0),
+        // капсула становится шире, когда на ней появляется имя приложения
+        OverlayStyle::Compact => (380.0, 74.0),
         OverlayStyle::Wide => (660.0_f64.min(area_width), 160.0),
         OverlayStyle::Edge => (area_width, 72.0),
     };

@@ -82,6 +82,8 @@ pub struct Settings {
     /// Esc во время записи отменяет её.
     pub escape_cancels: bool,
     pub insertion: Insertion,
+    /// Диктовка закреплена за приложением, где началась: в другом текст ждёт возвращения.
+    pub wait_for_return: bool,
     /// Пробел после текста, чтобы следующая диктовка не слиплась с этой.
     pub trailing_space: bool,
     /// Язык речи.
@@ -114,6 +116,7 @@ impl Default for Settings {
             activation: Activation::default(),
             escape_cancels: true,
             insertion: Insertion::default(),
+            wait_for_return: true,
             trailing_space: true,
             language: "en".into(),
             languages: ["en", "ru", "uk"].map(String::from).to_vec(),
@@ -173,6 +176,7 @@ mod tests {
         assert_eq!(s.language, "en");
         assert_eq!(s.overlay_style, OverlayStyle::Wide);
         assert_eq!(s.hotkey, "AltRight");
+        assert!(s.wait_for_return);
         assert_eq!(s.languages, ["en", "ru", "uk"]);
         assert_eq!(s.ui_language, UiLanguage::En);
     }

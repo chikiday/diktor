@@ -124,6 +124,9 @@
       ]}
     />
   </Row>
+  <Row title={t('Ждать возврата в приложение')} hint={t('Если во время диктовки перейти в другое приложение, текст вставится, когда вы вернётесь. Если выключить, он печатается там, где курсор.')}>
+    <Switch label={t('Ждать возврата в приложение')} checked={settings.waitForReturn} onchange={(waitForReturn) => change({ waitForReturn })} />
+  </Row>
   <Row title={t('Пробел в конце')} hint={t('Чтобы следующая диктовка не слиплась с этой.')}>
     <Switch label={t('Пробел в конце')} checked={settings.trailingSpace} onchange={(trailingSpace) => change({ trailingSpace })} />
   </Row>

@@ -3,6 +3,7 @@
 pub mod catalog;
 pub mod dictionary;
 pub mod engine;
+pub mod field;
 pub mod history;
 pub mod models;
 mod region;

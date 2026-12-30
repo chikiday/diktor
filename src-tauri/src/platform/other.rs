@@ -4,6 +4,7 @@
 //! - `type_edit`: `SendInput` с `KEYEVENTF_UNICODE` и `VK_BACK`, свои события пометить через `dwExtraInfo`;
 //! - `watch_input`: `SetWindowsHookEx(WH_KEYBOARD_LL / WH_MOUSE_LL)`;
 //! - `front_app`: `GetForegroundWindow` и `GetWindowThreadProcessId`;
+//! - `is_running`: `OpenProcess` и `GetExitCodeProcess`;
 //! - `raise_overlay`: стили окна `WS_EX_NOACTIVATE | WS_EX_TOPMOST`.
 
 use stt_core::sink::Edit;
@@ -21,6 +22,10 @@ pub fn type_edit(_: &Edit) {}
 
 pub fn front_app() -> Option<FrontApp> {
     None
+}
+
+pub fn is_running(_: i32) -> bool {
+    true
 }
 
 pub fn watch_input(_: impl Fn(UserInput) + 'static) {}

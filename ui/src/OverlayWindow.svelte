@@ -7,12 +7,14 @@
   const scope = new Scope()
   let view = $state({ phase: 'hidden', style: 'flat', position: 'bottom', language: 'en', message: '' })
   let text = $state('')
+  let away = $state(null)
   let seconds = $state(0)
   let begun = 0
 
   listen('overlay:show', ({ payload }) => {
     scope.reset()
     text = ''
+    away = null
     seconds = 0
     begun = Date.now()
     setLocale(payload.uiLanguage)
@@ -20,6 +22,7 @@
   })
   listen('overlay:phase', ({ payload }) => (view.phase = payload))
   listen('overlay:text', ({ payload }) => (text = payload))
+  listen('overlay:away', ({ payload }) => (away = payload))
   listen('overlay:scope', ({ payload }) => scope.push(payload))
 
   setInterval(() => {
@@ -29,7 +32,7 @@
 
 <main class={[view.position, { edge: view.style === 'edge' }]}>
   {#key view.style}
-    <Overlay look={view.style} phase={view.phase} position={view.position} language={view.language} message={view.message} {text} {seconds} {scope} />
+    <Overlay look={view.style} phase={view.phase} position={view.position} language={view.language} message={view.message} {text} {away} {seconds} {scope} />
   {/key}
 </main>
 

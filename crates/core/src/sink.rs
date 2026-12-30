@@ -43,6 +43,11 @@ impl Sink {
         self.typed.clear();
     }
 
+    /// Есть ли в `target` то, чего ещё нет в поле.
+    pub fn behind(&self, target: &str) -> bool {
+        self.live_part(target) != self.typed
+    }
+
     /// Отмена: стереть всё, что ещё можно безопасно стереть.
     pub fn undo(&mut self) -> Edit {
         let backspaces = self.typed.graphemes(true).count();

@@ -40,6 +40,9 @@ export default {
   'Печатаются только законченные предложения.': 'Only finished sentences are typed.',
   'Целиком в конце': 'All at the end',
   'Для терминала и полей, где исправления мешают.': 'For terminals and fields where corrections get in the way.',
+  'Ждать возврата в приложение': 'Wait until I return to the app',
+  'Если во время диктовки перейти в другое приложение, текст вставится, когда вы вернётесь. Если выключить, он печатается там, где курсор.':
+    'If you switch to another app while dictating, the text is inserted when you return. When off, it is typed wherever the cursor is.',
   'Пробел в конце': 'Trailing space',
   'Чтобы следующая диктовка не слиплась с этой.': 'Keeps the next dictation from running into this one.',
   'Система': 'System',

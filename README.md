@@ -81,8 +81,13 @@ The certificate's name and other fields are visible to anyone you give the built
 The default hotkey is **right ⌥**. A short tap starts and stops recording; if you hold the key, it records until you let
 go. Esc cancels the recording and erases what it typed.
 
-If you click, press a key or switch windows while dictating, the text already typed is no longer corrected, and new text
-is added at the cursor. A recording with no new words stops after 3 minutes.
+Dictation stays with the app where you said the first word. If you switch to another app, recording continues, the
+indicator shows where the text will go, and the text is inserted when you return, even if you have already stopped
+recording. It waits for 10 minutes after the recording ends; after that you can take it from the history or with “Copy last
+text” in the menu. To type wherever the cursor is instead, turn off “Wait until I return to the app” in the settings.
+
+If you click or press a key while dictating, the text already typed is no longer corrected, and new text is added at the
+cursor. A recording with no new words stops after 3 minutes.
 
 Settings, history and downloaded languages are stored in `~/Library/Application Support/app.diktor.desktop`.
 

@@ -2,7 +2,7 @@
   import { t } from './i18n.svelte.js'
   import { onMount } from 'svelte'
 
-  let { look = 'flat', phase = 'recording', position = 'bottom', text = '', message = '', seconds = 0, language = 'en', scope } = $props()
+  let { look = 'flat', phase = 'recording', position = 'bottom', text = '', message = '', away = null, seconds = 0, language = 'en', scope } = $props()
 
   let canvas = $state()
   const KIND = { flat: 'trace', compact: 'bars', wide: 'ribbon', edge: 'trace' }
@@ -32,19 +32,25 @@
   })
 </script>
 
-<div class="overlay {look} {position} {phase}" role="status">
-  {#if phase === 'error'}
+{#snippet destination()}
+  {#if away}<span class="away"><span aria-hidden="true">→</span> <b>{away}</b></span>{/if}
+{/snippet}
+
+<div class={['overlay', look, position, phase, { gone: away }]} role="status">
+  {#if phase === 'error' || phase === 'notice'}
     <p class="error">{message}</p>
   {:else if look === 'wide'}
     <div class="row">
       <span class="dot"></span>
       <canvas bind:this={canvas}></canvas>
+      {@render destination()}
       <span class="meta">{language.split(/[-_]/)[0].toUpperCase()}</span>
       <span class="meta">{clock}</span>
     </div>
     <p class={['text', { empty: !tail }]}><span>{tail || t('Говорите…')}</span></p>
   {:else}
     <canvas bind:this={canvas}></canvas>
+    {@render destination()}
   {/if}
 </div>
 
@@ -75,6 +81,17 @@
   .edge { width: 100%; height: 44px; background: linear-gradient(to top, var(--ground), transparent); box-shadow: none; }
   .edge.top { background: linear-gradient(to bottom, var(--ground), transparent); }
 
+  /* человек в другом приложении: рядом с осциллограммой видно, куда попадёт текст */
+  .away { flex: none; display: flex; gap: 5px; max-width: 170px; font-size: 13px; line-height: 1.3; color: #ffd9a0; white-space: nowrap; }
+  .away b { overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .gone:is(.flat, .compact) { display: flex; align-items: center; gap: 12px; }
+  .gone:is(.flat, .compact) canvas { flex: 1; width: 0; }
+  .compact.gone { width: auto; }
+  .compact.gone canvas { flex: 0 0 90px; }
+  .edge { position: relative; }
+  .edge .away { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 2px 10px; border-radius: 8px; background: var(--ground); }
+  .edge.top .away { top: 10px; bottom: auto; }
+
   .row { display: flex; align-items: center; gap: 12px; height: 36px; }
   .row canvas { flex: 1; width: 0; }
   .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #ff5a3c; }
@@ -92,7 +109,7 @@
   .text span { margin-bottom: auto; }
   .text.empty { color: #a9a6a3; }
   .error { margin: 0; align-self: center; }
-  .wide.error { display: flex; min-height: 64px; }
+  .wide:is(.error, .notice) { display: flex; min-height: 64px; }
 
   @media (prefers-reduced-motion: reduce) {
     .hidden, .hidden.top { transform: none; transition: opacity 0.18s; }
