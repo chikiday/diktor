@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "src-tauri"]
+exclude = ["vendor/tinyasr"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+# Распознавание без оптимизаций в десятки раз медленнее, поэтому ядро оптимизируется и в dev-сборке.
+[profile.dev.package.tinyasr]
+opt-level = 3
+
+[profile.dev.package.stt-core]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

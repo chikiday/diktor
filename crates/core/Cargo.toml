@@ -1,0 +1,16 @@
+[package]
+name = "stt-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Платформенно-независимое ядро: распознавание, словарь, правки текста, история, настройки"
+
+[dependencies]
+tinyasr = { path = "../../vendor/tinyasr" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+unicode-segmentation = "1"
+flate2 = "1"
+sha2 = "0.11"
+# TLS системный: без сборки кода на C и с сертификатами, которым доверяет сам компьютер
+ureq = { version = "3", default-features = false, features = ["native-tls"] }

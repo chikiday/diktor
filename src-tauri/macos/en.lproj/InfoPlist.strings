@@ -1,0 +1,2 @@
+CFBundleDisplayName = "Diktor";
+NSMicrophoneUsageDescription = "Diktor listens to the microphone while you dictate. Speech is recognized on this computer and never sent anywhere.";

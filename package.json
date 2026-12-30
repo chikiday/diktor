@@ -1,0 +1,26 @@
+{
+  "name": "diktor",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "demo": "node scripts/demo/render.mjs",
+    "licenses": "node scripts/licenses.mjs",
+    "test": "node --test ui/i18n.test.js",
+    "app": "tauri dev",
+    "app:build": "sh scripts/build.sh",
+    "app:release": "sh scripts/release.sh"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tauri-apps/cli": "^2.13.1",
+    "svelte": "^5.63.1",
+    "vite": "^8.4.6"
+  }
+}
